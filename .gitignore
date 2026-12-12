@@ -1,12 +1,24 @@
-# Dependências do Composer
+# Dependências do Composer (instalar com: composer install)
 /vendor/
 
-# Ficheiros temporários
+# Ficheiros temporários e logs
 *.log
+*.tmp
+*.bak
+*.swp
 
-# Configurações locais
+# Configurações locais e credenciais
 .env
+config_local.php
+
+# Editores e IDE
+.vscode/
+.idea/
 
 # Sistema operativo
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Ficheiros de entrega (ZIP para o Moodle)
+*.zip
