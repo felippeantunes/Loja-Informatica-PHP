@@ -1,0 +1,211 @@
+/* =========================================
+   LOJA DE INFORMÁTICA - ESTILOS GERAIS
+   ========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --azul-escuro: #1f3b5b;
+    --azul: #2563eb;
+    --azul-hover: #1d4ed8;
+    --fundo: #f1f5f9;
+    --branco: #ffffff;
+    --texto: #263238;
+    --texto-secundario: #64748b;
+    --verde: #16a34a;
+    --vermelho: #dc2626;
+    --borda: #e2e8f0;
+    --sombra: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+/* Corpo da página */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    line-height: 1.6;
+}
+
+/* Cabeçalho */
+
+.site-header {
+    background: var(--azul-escuro);
+    color: var(--branco);
+    padding: 20px 30px;
+    margin-bottom: 30px;
+    box-shadow: var(--sombra);
+    text-align: center;
+}
+
+.site-header h1 {
+    max-width: 1200px;
+    margin: 0 auto 12px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--branco);
+}
+
+/* Menu principal */
+
+.menu-principal {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+.menu-principal a {
+    color: var(--branco);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 7px 0;
+    transition: opacity 0.2s ease;
+}
+
+.menu-principal a:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+}
+
+/* Títulos gerais */
+
+h1,
+h2,
+h3 {
+    color: var(--azul-escuro);
+}
+
+h2 {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* Ligações */
+
+a {
+    color: var(--azul);
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--azul-hover);
+}
+
+/* Botões */
+
+button,
+.btn-admin,
+input[type="submit"],
+input[type="button"] {
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover,
+.btn-admin:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover {
+    filter: brightness(0.94);
+}
+
+/* Campos de formulário */
+
+input,
+select,
+textarea {
+    font-family: inherit;
+    max-width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.25);
+    border-color: var(--azul);
+}
+
+/* Rodapé */
+
+.site-footer {
+    text-align: center;
+    color: var(--texto-secundario);
+    font-size: 13px;
+    padding: 22px;
+    margin-top: 40px;
+    border-top: 1px solid var(--borda);
+}
+
+/* Imagens */
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Tabelas */
+
+table {
+    max-width: 100%;
+}
+
+/* Adaptação a tablets e telemóveis */
+
+@media (max-width: 768px) {
+    .site-header {
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .site-header h1 {
+        font-size: 22px;
+    }
+
+    .menu-principal {
+        gap: 14px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+    }
+
+    .site-header {
+        padding: 15px;
+    }
+
+    .site-header h1 {
+        font-size: 20px;
+    }
+
+    .menu-principal {
+        gap: 10px;
+    }
+
+    .menu-principal a {
+        font-size: 14px;
+    }
+
+    .site-footer {
+        padding: 15px;
+    }
+}

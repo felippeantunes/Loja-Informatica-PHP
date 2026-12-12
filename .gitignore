@@ -1,0 +1,12 @@
+# Dependências do Composer
+/vendor/
+
+# Ficheiros temporários
+*.log
+
+# Configurações locais
+.env
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
