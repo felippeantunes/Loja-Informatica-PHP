@@ -2,9 +2,7 @@
 
 Projeto final da UC00623 – Programar com Sistemas de Inteligência Artificial.
 
-Aplicação web de uma loja de informática desenvolvida em PHP e MySQL/MariaDB, com catálogo de produtos, carrinho de compras e área de gestão de produtos e stock. O desenvolvimento conta com o apoio de Inteligência Artificial (ver [AI-LOG.md](AI-LOG.md)).
-
-> **Estado:** em desenvolvimento. As funcionalidades indicadas como *planeadas* ainda não estão implementadas.
+Aplicação web de uma loja de informática desenvolvida em PHP e MySQL/MariaDB, com catálogo de produtos, carrinho de compras e área de gestão de produtos e stock. O desenvolvimento contou com o apoio de Inteligência Artificial (ver [AI-LOG.md](AI-LOG.md)).
 
 ## Tecnologias
 
@@ -30,45 +28,47 @@ Aplicação web de uma loja de informática desenvolvida em PHP e MySQL/MariaDB,
 - Exportação da lista de produtos para PDF, restrita a administradores autenticados.
 - Tratamento seguro de erros na ligação à base de dados (`HTTP 503` sem exposição de detalhes técnicos).
 
-### Planeadas
+### Funcionalidades ainda não implementadas
 
-- Catálogo com 80 a 100 produtos fictícios realistas, distribuídos por 12 categorias.
-- Pesquisa e filtros no catálogo público.
-- Alertas de stock baixo e ajuste rápido de stock.
-- Finalização da compra e registo de encomendas, com abate automático de stock.
-- Consulta de encomendas na área de administração.
+- Finalização de compras (`finalizar_compra.php`, atualmente referido no botão do carrinho) e registo de encomendas na base de dados com abate automático de stock.
+- Consulta e gestão de encomendas na área de administração.
+- Pesquisa e filtros no catálogo público (`catalogo.php`).
+- Expansão do catálogo para 80 a 100 produtos com imagens otimizadas por produto.
+- Secção dedicada de alertas de stock baixo e ajuste rápido de stock no backoffice.
+- Página `index.php` na raiz (o acesso inicial é feito diretamente por `catalogo.php`).
 
 ## Estrutura do projeto
 
 ```
 loja/
-├── Base_de_dados/       Script SQL para importação (a adicionar)
-├── uploads/             Imagens dos produtos
-├── vendor/              Dependências do Composer (não incluídas no repositório)
-├── catalogo.php         Catálogo público
-├── produto.php          Detalhe do produto
-├── carrinho.php         Carrinho de compras
-├── painel.php           Painel de gestão de produtos
-├── admin.php            Área de administração
-├── ligaBD.php           Ligação à base de dados
-├── composer.json        Dependências do projeto
+├── Base_de_dados/
+│   └── loja_informatica.sql   Script SQL limpo para criar e importar a base de dados
+├── uploads/                   Imagens dos produtos
+├── vendor/                    Dependências do Composer (instaladas via composer install)
+├── catalogo.php               Catálogo público (ponto de entrada)
+├── produto.php                Detalhe do produto
+├── carrinho.php               Carrinho de compras
+├── painel.php                 Painel de gestão de produtos (administrador)
+├── admin.php                  Área de administração e estatísticas
+├── ligaBD.php                 Ligação à base de dados
+├── composer.json              Dependências do projeto
 └── ...
 ```
 
-## Instalação (XAMPP)
+## Instalação e execução (XAMPP e DBeaver)
 
-1. Instalar o XAMPP com PHP 8.1 ou superior.
-2. Colocar o projeto em `C:\xampp\htdocs\loja`, por exemplo:
+1. Instalar o **XAMPP** com PHP 8.1 ou superior (testado com PHP 8.5) e o **Composer**.
+2. Colocar o projeto em `C:\xampp\htdocs\loja` (extraindo o ZIP de entrega ou clonando o repositório):
    ```
    git clone https://github.com/felippeantunes/Loja-Informatica-PHP.git loja
    ```
-3. Na pasta do projeto, instalar as dependências:
+3. Na pasta `C:\xampp\htdocs\loja`, instalar as dependências PHP:
    ```
    composer install
    ```
-4. Iniciar o Apache e o MySQL no painel de controlo do XAMPP.
-5. No DBeaver, ligar ao servidor MySQL/MariaDB e importar o script SQL da pasta `Base_de_dados/` (o script será adicionado numa próxima etapa).
-6. Confirmar os dados de ligação em `ligaBD.php`:
+4. Abrir o painel de controlo do **XAMPP** e iniciar os módulos **Apache** e **MySQL**.
+   - Este projeto está configurado para a porta **`3307`** no MySQL/MariaDB. Se o teu XAMPP usar a porta predefinida `3306`, podes configurar o MySQL do XAMPP na porta `3307` ou alterar `$porta = 3307;` para `3306` em `ligaBD.php`.
+5. Confirmar os parâmetros de ligação em `ligaBD.php`:
 
    | Parâmetro | Valor por omissão |
    |---|---|
@@ -78,7 +78,12 @@ loja/
    | Palavra-passe | *(vazia)* |
    | Base de dados | `loja_informatica` |
 
-7. Abrir no browser: http://localhost/loja/catalogo.php
+6. Importar a base de dados através do **DBeaver**:
+   - Criar/abrir uma ligação MySQL/MariaDB para `127.0.0.1` na porta configurada (`3307` ou `3306`) com utilizador `root`.
+   - Abrir o ficheiro `Base_de_dados/loja_informatica.sql` no editor SQL do DBeaver e executar o script completo.
+   - O script cria automaticamente a base de dados `loja_informatica`, as tabelas `produto` e `utilizador` (com índices e restrições `CHECK`/`UNIQUE`) e 10 produtos fictícios iniciais para demonstração.
+7. Iniciar a aplicação no browser abrindo:
+   - `http://localhost/loja/catalogo.php`
 
 ### Configuração do email (opcional)
 
@@ -105,9 +110,19 @@ return [
 ];
 ```
 
-## Contas de demonstração
+## Criação de contas (cliente e administrador)
 
-As contas de demonstração (administrador e cliente) serão definidas no novo script SQL e documentadas nesta secção.
+Por razões de segurança, o script `Base_de_dados/loja_informatica.sql` não inclui contas nem palavras-passe predefinidas. Para criar utilizadores numa instalação limpa:
+
+1. **Criar conta de cliente (`permit = 0`):**
+   - Aceder a `http://localhost/loja/registo.php` e preencher o formulário de registo.
+   - A palavra-passe escolhida é encriptada automaticamente em PHP com `password_hash()`.
+2. **Promover uma conta a administrador (`permit = 1`):**
+   - Depois de criar uma conta através de `registo.php`, executar no DBeaver (na base de dados `loja_informatica`) o comando SQL abaixo, substituindo `NOME_DO_UTILIZADOR` pelo username registado:
+   ```sql
+   UPDATE `utilizador` SET `permit` = 1 WHERE `username` = 'NOME_DO_UTILIZADOR';
+   ```
+   - A partir desse momento, ao iniciar sessão em `http://localhost/loja/login.php`, a conta tem acesso ao painel de gestão (`painel.php`), à administração (`admin.php`) e à exportação PDF (`exporta_produtos_pdf.php`).
 
 ## Entrega
 

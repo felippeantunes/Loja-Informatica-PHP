@@ -102,4 +102,25 @@ Este ficheiro regista os prompts utilizados, os resultados obtidos, as decisões
   - Confirmado funcionamento com PHP 8.5.12 e MariaDB 10.11.16 (`GET catalogo.php` -> `HTTP 200`) e tamanho do projeto sem `vendor/` nem `.git/` em `722,42 KB` (`0,705 MB`).
   - Identificado o ficheiro *untracked* `uploads/e803a6ed805fdedbe30b84d8cb9b4e09.jpg` (`5 307 bytes`, criado em 13/12/2026 às 11:43:57 durante os testes manuais e associado ao produto `id = 9`), mantido localmente sem ser incluído no commit da Etapa 1.
 
+**Commit:** `e650410` – `fix: corrige seguranca CSRF, logout POST, PDF, headers, BD e imagens orfas`.
+
+## 7. Preparação da entrega final (SQL limpo e documentação) – 13/12/2026
+
+**Prompt (resumo):** Verificar requisitos de entrega no Moodle, preparar um ficheiro SQL limpo em `Base_de_dados/loja_informatica.sql` compatível com o código atual (sem copiar dados pessoais ou utilizadores da BD local e sem inventar palavras-passe), testar a importação numa BD temporária e finalizar `README.md` e `AI-LOG.md`.
+
+**Resultado:**
+- Criado `Base_de_dados/loja_informatica.sql` com a criação da base de dados `loja_informatica`, tabelas `produto` e `utilizador` (índices e restrições `CHECK`/`UNIQUE`), 10 produtos fictícios iniciais e procedimento seguro em comentários para criar conta via `registo.php` e promovê-la a administrador via `UPDATE`.
+- Testada a importação e compatibilidade completa numa base de dados temporária (`loja_informatica_teste_tmp`), eliminada no fim mantendo intacta a base de dados original.
+- Atualizado `README.md` com o estado real da entrega, instruções completas de XAMPP/DBeaver/porta `3307`, criação segura de administrador e lista clara do que ainda não está implementado.
+- Acrescentada a reflexão final em `AI-LOG.md`.
+
 **Commit:** pendente de revisão pelo utilizador.
+
+---
+
+## Reflexão final
+
+O apoio da Inteligência Artificial foi muito útil para analisar rapidamente todos os ficheiros PHP, detetar falhas de segurança que podiam passar despercebidas (como formulários sem CSRF, a exportação PDF aberta sem autenticação, linhas em branco antes de `<?php` e imagens órfãs na edição) e organizar o trabalho em etapas pequenas e testáveis.
+No entanto, ficou claro que não se pode aceitar as respostas da IA sem verificação: foi necessário corrigir o caminho do projeto quando a IA analisou inicialmente uma cópia sem Git em vez do repositório real em `C:\xampp\htdocs\loja`, rever a contagem de ficheiros da Etapa 1 e recusar a construção do link de recuperação a partir de `HTTP_HOST`, optando por uma URL base configurada e validada.
+Também foi importante impor regras claras de controlo, como proteger igualmente o `logout.php` com POST e CSRF, testar funcionalidade a funcionalidade (incluindo os testes manuais no browser com a conta `admin`), confirmar a eliminação exclusiva da conta temporária de teste e impedir a inclusão de dados pessoais ou imagens de teste no repositório.
+Em suma, a IA acelerou o diagnóstico, a implementação e a documentação, mas a revisão crítica dos `git diff`, a validação prática em XAMPP/MariaDB e as decisões técnicas humanas foram indispensáveis para garantir um projeto simples, seguro e coerente.
