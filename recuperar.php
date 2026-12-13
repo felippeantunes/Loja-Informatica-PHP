@@ -5,8 +5,16 @@ session_start();
 require_once __DIR__ . '/funcoes.php';
 
 $mensagem = '';
+$erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $tokenCsrf = $_POST['csrf_token'] ?? '';
+
+    if (!validar_token_csrf($tokenCsrf)) {
+        http_response_code(400);
+        $erro = 'Pedido inválido. Atualiza a página e tenta novamente.';
+    } else {
 
     $email = trim((string) ($_POST['email'] ?? ''));
 
@@ -46,8 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $atualizar->execute();
             $atualizar->close();
 
-            // Criar link de recuperação
-            $link = 'http://localhost/loja/reset_password.php?token=' . $token;
+            // Criar link de recuperação com URL base configurada e validada
+            $link = obter_url_base() . '/reset_password.php?token=' . rawurlencode($token);
 
             // Preparar email
             require_once __DIR__ . '/email.php';
@@ -58,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <h2>Olá, ' . e($conta['nome']) . '!</h2>
                 <p>Recebemos um pedido para recuperar a tua password.</p>
                 <p>Clica no link abaixo para escolher uma nova password:</p>
-                <p><a href="' . $link . '">Recuperar password</a></p>
+                <p><a href="' . e($link) . '">Recuperar password</a></p>
                 <p>Este link é válido durante uma hora.</p>
                 <p>Se não fizeste este pedido, ignora este email.</p>
             ';
@@ -73,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Mensagem igual exista ou não uma conta
         $mensagem = 'Se o email existir, enviámos instruções.';
+    }
     }
 }
 
@@ -158,6 +167,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-align: center;
         }
 
+        .erro {
+            padding: 10px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 6px;
+            text-align: center;
+        }
+
         a {
             display: block;
             text-align: center;
@@ -180,6 +197,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             da password.
         </p>
 
+        <?php if ($erro !== ''): ?>
+            <p class="erro">
+                <?= e($erro) ?>
+            </p>
+        <?php endif; ?>
+
         <?php if ($mensagem !== ''): ?>
             <p class="mensagem">
                 <?= e($mensagem) ?>
@@ -187,6 +210,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post">
+
+            <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
             <label for="email">Endereço de email</label>
 

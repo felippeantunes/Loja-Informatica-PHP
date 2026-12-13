@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/sessao.php';
 require_once __DIR__ . '/ligaBD.php';
@@ -63,4 +62,3 @@ $_SESSION['mensagem'] = 'Produto eliminado com sucesso!';
 
 header('Location: painel.php', true, 303);
 exit;
-?>

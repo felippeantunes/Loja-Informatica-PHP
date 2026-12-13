@@ -1,6 +1,21 @@
 <?php
 
 session_start();
+
+require_once __DIR__ . '/funcoes.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Método não permitido.');
+}
+
+$token = $_POST['csrf_token'] ?? '';
+
+if (!validar_token_csrf($token)) {
+    http_response_code(400);
+    exit('Pedido inválido.');
+}
+
 $_SESSION = [];
 
 if (ini_get('session.use_cookies')) {
@@ -18,5 +33,5 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: login.php?saiu=1');
+header('Location: login.php?saiu=1', true, 303);
 exit;

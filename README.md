@@ -18,15 +18,17 @@ Aplicação web de uma loja de informática desenvolvida em PHP e MySQL/MariaDB,
 
 ### Implementadas
 
-- Registo de utilizadores com validação e email de boas-vindas.
-- Início e fim de sessão, com bloqueio temporário após 5 tentativas falhadas.
-- Recuperação e redefinição da palavra-passe por email (link válido durante 1 hora).
+- Registo de utilizadores com validação e email de boas-vindas (com proteção contra ausência da configuração SMTP externa).
+- Início e fim de sessão, com bloqueio temporário após 5 tentativas falhadas e término de sessão (`logout.php`) via `POST` com proteção CSRF.
+- Recuperação e redefinição da palavra-passe por email (link válido durante 1 hora, construído a partir de uma URL base configurada e validada).
+- Proteção CSRF em todos os formulários e operações `POST` da aplicação.
 - Catálogo público com paginação e página de detalhe do produto.
 - Carrinho de compras com validação de stock e cálculo do IVA (23%).
 - Painel de gestão (administrador) com pesquisa, filtro por categoria, ordenação e indicação de stock baixo (≤ 5) e esgotado.
-- Adicionar, editar e eliminar produtos, com upload seguro de imagem.
+- Adicionar, editar e eliminar produtos, com upload seguro de imagem e prevenção de imagens órfãs em caso de erro.
 - Área de administração com estatísticas da loja e lista de utilizadores.
-- Exportação da lista de produtos para PDF.
+- Exportação da lista de produtos para PDF, restrita a administradores autenticados.
+- Tratamento seguro de erros na ligação à base de dados (`HTTP 503` sem exposição de detalhes técnicos).
 
 ### Planeadas
 
@@ -91,6 +93,17 @@ return [
 ```
 
 Este ficheiro não deve ser incluído no repositório nem no ZIP de entrega.
+
+### Configuração opcional da URL base
+
+Os links enviados por email na recuperação da palavra-passe usam uma URL base configurada e validada (por omissão `http://localhost/loja`, sem depender do cabeçalho `HTTP_HOST`). Para usar outro endereço ou porta localmente, pode criar-se o ficheiro `config_local.php` na raiz do projeto (ignorado pelo `.gitignore`):
+
+```php
+<?php
+return [
+    'app_base_url' => 'http://localhost:8080/loja',
+];
+```
 
 ## Contas de demonstração
 

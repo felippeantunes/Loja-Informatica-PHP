@@ -21,4 +21,30 @@ function validar_token_csrf($token)
         && hash_equals($_SESSION['csrf_token'], $token);
 }
 
-?>
+function obter_url_base()
+{
+    $urlPredefinida = 'http://localhost/loja';
+    $url = $urlPredefinida;
+
+    $ficheiroConfig = __DIR__ . '/config_local.php';
+    if (is_file($ficheiroConfig)) {
+        $config = require $ficheiroConfig;
+        if (is_array($config) && isset($config['app_base_url']) && is_string($config['app_base_url'])) {
+            $url = trim($config['app_base_url']);
+        }
+    }
+
+    $partes = parse_url($url);
+    $esquema = isset($partes['scheme']) ? strtolower($partes['scheme']) : '';
+
+    if (
+        !filter_var($url, FILTER_VALIDATE_URL) ||
+        !in_array($esquema, ['http', 'https'], true) ||
+        empty($partes['host'])
+    ) {
+        error_log('URL base configurada inválida; a usar valor predefinido.');
+        return $urlPredefinida;
+    }
+
+    return rtrim($url, '/');
+}

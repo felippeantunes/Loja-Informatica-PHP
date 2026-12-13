@@ -1,4 +1,3 @@
-
 <?php
 
 function guardar_imagem($ficheiro)
@@ -55,5 +54,3 @@ function guardar_imagem($ficheiro)
 
     return $nome;
 }
-
-?>

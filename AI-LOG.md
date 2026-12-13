@@ -64,4 +64,42 @@ Este ficheiro regista os prompts utilizados, os resultados obtidos, as decisões
 
 **Notas:** O SQL antigo não foi copiado porque contém dados de teste e dados pessoais; o novo script SQL será criado na Etapa 2. A imagem de teste em `uploads/` mantém-se até à Etapa 2.
 
+**Commit:** `9189a9a` – `chore: atualiza .gitignore e README, cria AI-LOG e pasta Base_de_dados`.
+
+## 6. Etapa 1 – Correções de segurança e estabilidade – 12/12/2026
+
+**Prompt (resumo):** Rever os ficheiros PHP de `C:\xampp\htdocs\loja`, planear e aplicar as correções prioritárias da Etapa 1 (URL base configurada e validada na recuperação de palavra-passe sem depender de `HTTP_HOST`, redirecionamento de clientes autenticados no registo, proteção de `exporta_produtos_pdf.php`, proteção CSRF em todos os formulários POST e em `logout.php` convertido para POST, prevenção de imagens órfãs na edição/criação, remoção de linhas em branco antes de `<?php` e tratamento de erros em `ligaBD.php`), sem alterar a base de dados, imagens nem dependências.
+
+**Correções durante o planeamento:**
+- Contagem inicial corrigida de 15 para 17 ficheiros PHP; após a inclusão de `logout.php` via POST com CSRF e respetivos formulários na navegação (`cabecalho.php`, `painel.php`, `lista_produtos.php`), o total passou para 21 ficheiros PHP alterados (mais `AI-LOG.md`).
+- Substituída a proposta inicial de construir o link de recuperação via `HTTP_HOST` por uma função `obter_url_base()` com URL base configurada e validada (`http://localhost/loja`, com suporte opcional a `config_local.php`), evitando manipulação do cabeçalho `Host`.
+
+**Resultado:**
+- **Grupo A:** Removidas linhas em branco iniciais (e tags `?>` finais desnecessárias) em `sessao.php`, `apagar_produto.php`, `eliminar_produto.php`, `upload.php`, `email.php` e `exporta_produtos_pdf.php`; adicionado tratamento `try/catch` (HTTP `503`) em `ligaBD.php`, verificação `is_file()` em `email.php` e proteção de administrador (`sessao.php`) em `exporta_produtos_pdf.php`.
+- **Grupo B:** Criada `obter_url_base()` em `funcoes.php` e aplicada em `recuperar.php`; corrigido o redirecionamento de clientes autenticados em `registo.php`; adicionado CSRF em `login.php`, `registo.php`, `recuperar.php`, `reset_password.php` (com `session_start()`) e `logout.php` (POST + CSRF, atualizado em `cabecalho.php`, `painel.php` e `lista_produtos.php`).
+- **Grupo C:** Removidas as linhas em branco restantes (`carrinho.php`, `carrinho_acao.php`, `editar_produto.php`); adicionado CSRF em `produto.php`, `carrinho.php`, `carrinho_acao.php`, `adicionar_produto.php` e `editar_produto.php`; bloqueado o upload de nova imagem em `editar_produto.php` quando existem erros de validação e garantida a limpeza de imagem em falhas de `INSERT`/`UPDATE`.
+
+**Testes realizados:**
+- **Verificações técnicas iniciais (12/12/2026):** `php -l` sem erros em todos os 24 ficheiros PHP; verificação de início/fim confirmou ausência de BOM, ausência de linhas em branco antes de `<?php` (exceto o parcial HTML `rodape.php`) e ausência de `?>` final em ficheiros só PHP; `obter_url_base()` devolveu `http://localhost/loja`; `GET exporta_produtos_pdf.php` sem sessão devolveu `302 -> login.php`; `GET logout.php` e `GET carrinho_acao.php` devolveram `405`; pedidos `POST` com CSRF inválido a `logout.php`, `login.php`, `registo.php`, `recuperar.php` e `carrinho_acao.php` devolveram `400`.
+- **1.ª fase de testes funcionais (12/12/2026, apenas leitura / sessões HTTP, sem alterar BD):**
+  - Carrinho em sessão HTTP com CSRF válido (`produto.php?id=1` -> `carrinho_acao.php`): adicionar (`302`), atualizar quantidade de 1 para 2 (`302`), remover (`302`, carrinho vazio) e esvaziar (`302`).
+  - Paginação de `catalogo.php`: páginas 1 (8 cartões), 2 (8 cartões), 3 (7 cartões) e 999 (ajustada automaticamente para página 3), todas com `HTTP 200`.
+  - Proteção de sessão no logout: com sessão HTTP ativa (item no carrinho), `GET logout.php` (`405`) e `POST logout.php` com CSRF inválido (`400`) preservaram a sessão ativa.
+  - Tratamento de erro de `ligaBD.php` (teste isolado em memória com porta simulada `3399`, sem parar o MySQL nem alterar ficheiros): devolveu `HTTP 503`, mensagem segura sem *stack trace* e registou o erro técnico via `error_log()`.
+- **2.ª fase de testes funcionais (12/12/2026, com 1 conta temporária de cliente):**
+  - Criada exclusivamente 1 conta temporária através de `registo.php`: `id = 7`, `username = teste_etapa1_cli`, `email = teste.etapa1.cliente@exemplo.local`, `permit = 0`.
+  - Registo com CSRF válido (`HTTP 200`, email enviado pelo Mailtrap configurado no XAMPP). Cenário sem `mailtrap.php` validado em memória: `enviarEmail()` devolveu `false` com registo em `error_log()` e sem erro fatal.
+  - Login com password incorreta (`HTTP 200`, mensagem de erro) e correta (`HTTP 303 -> catalogo.php`).
+  - Cliente autenticado: `GET registo.php` e `GET login.php` redirecionaram `302 -> catalogo.php` (sem erro 403); `GET painel.php` e `GET exporta_produtos_pdf.php` devolveram `HTTP 403`.
+  - Logout autenticado: `GET` (`405`) e `POST` com CSRF inválido (`400`) mantiveram a sessão ativa; `POST` com CSRF válido (`303 -> login.php?saiu=1`) terminou a sessão (`GET registo.php` voltou a `HTTP 200`).
+  - Recuperação e redefinição de password: `POST recuperar.php` gravou hash SHA-256 (64 caracteres) e `token_expira` (+1 hora) na conta `id = 7`. Para testar `reset_password.php` sem aceder à caixa do Mailtrap, foi gravado um hash SHA-256 conhecido apenas na conta `id = 7`: `POST` com CSRF inválido devolveu `400` preservando o token; `POST` com CSRF válido alterou a password, limpou `token_recuperacao` e `token_expira` (`NULL`), invalidou a reutilização do link e confirmou login apenas com a nova password.
+  - Eliminação da conta temporária: mediante autorização específica e verificação exata dos campos (`id = 7`, `username = teste_etapa1_cli`, `email = teste.etapa1.cliente@exemplo.local`, `permit = 0`), foi eliminada exatamente 1 linha da tabela `utilizador` (total reposto para 6 utilizadores).
+- **3.ª fase – Testes manuais de administrador no browser (Opção B, 12–13/12/2026):**
+  - O utilizador executou manualmente no browser o plano de testes com a conta `admin` (login, redirecionamentos, painel/administração, exportação PDF, CRUD/upload/imagens órfãs e logout no painel) e confirmou a conclusão dos testes funcionais da Etapa 1.
+- **Auditoria final da Etapa 1 (13/12/2026, só de leitura):**
+  - Confirmados 24/24 ficheiros PHP sem erros (`php -l`), zero BOM e zero linhas em branco antes de `<?php`.
+  - Confirmada ausência de passwords, tokens, emails pessoais ou credenciais reais nos ficheiros do repositório e ausência de ficheiros `.sql` no working tree e no histórico Git.
+  - Confirmado funcionamento com PHP 8.5.12 e MariaDB 10.11.16 (`GET catalogo.php` -> `HTTP 200`) e tamanho do projeto sem `vendor/` nem `.git/` em `722,42 KB` (`0,705 MB`).
+  - Identificado o ficheiro *untracked* `uploads/e803a6ed805fdedbe30b84d8cb9b4e09.jpg` (`5 307 bytes`, criado em 13/12/2026 às 11:43:57 durante os testes manuais e associado ao produto `id = 9`), mantido localmente sem ser incluído no commit da Etapa 1.
+
 **Commit:** pendente de revisão pelo utilizador.

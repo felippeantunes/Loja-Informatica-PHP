@@ -1,5 +1,7 @@
 <?php
 
+session_start();
+
 require_once __DIR__ . '/ligaBD.php';
 require_once __DIR__ . '/funcoes.php';
 
@@ -31,6 +33,13 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
     if (!$conta) {
         $erro = 'Este link de recuperação é inválido ou expirou.';
     } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        $tokenCsrf = $_POST['csrf_token'] ?? '';
+
+        if (!validar_token_csrf($tokenCsrf)) {
+            http_response_code(400);
+            $erro = 'Pedido inválido. Atualiza a página e tenta novamente.';
+        } else {
 
         $password = (string) ($_POST['password'] ?? '');
         $confirmar = (string) ($_POST['confirmar'] ?? '');
@@ -74,6 +83,7 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
             }
 
             $atualizar->close();
+        }
         }
     }
 }
@@ -193,6 +203,7 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
 
             <form method="post">
 
+                <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
                 <input type="hidden" name="token" value="<?= e($token) ?>">
 
                 <label for="password">Nova password</label>

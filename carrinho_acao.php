@@ -1,12 +1,20 @@
-
 <?php
 
 session_start();
+
+require_once __DIR__ . '/funcoes.php';
 
 // Aceitar apenas pedidos POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     die('Método não permitido.');
+}
+
+// Validar token CSRF
+$token = $_POST['csrf_token'] ?? '';
+if (!validar_token_csrf($token)) {
+    http_response_code(400);
+    die('Pedido inválido.');
 }
 
 // Criar o carrinho na sessão, caso ainda não exista

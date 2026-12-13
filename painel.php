@@ -300,7 +300,10 @@ $produtos = $consulta->get_result();
                 <a href="admin.php" class="btn-admin">Administração</a>
             <?php endif; ?>
 
-            <a href="logout.php" class="btn-sair">Sair</a>
+            <form method="post" action="logout.php" style="display:inline; margin:0; padding:0; background:none;">
+                <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
+                <button type="submit" class="btn-sair" style="background-color:#dc2626; border:none; font-size:inherit; cursor:pointer;">Sair</button>
+            </form>
         </p>
 
         <form method="get" id="filtros">

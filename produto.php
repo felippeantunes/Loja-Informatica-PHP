@@ -243,6 +243,11 @@ if (!$produto) {
 
                         <input
                             type="hidden"
+                            name="csrf_token"
+                            value="<?= e(gerar_token_csrf()) ?>">
+
+                        <input
+                            type="hidden"
                             name="acao"
                             value="adicionar">
 

@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/sessao.php';
 require_once __DIR__ . '/ligaBD.php';
@@ -32,12 +31,19 @@ if (!$produto) {
 // Processar o formulário
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    $tokenCsrf = $_POST['csrf_token'] ?? '';
+
     $nome = trim($_POST['nome'] ?? '');
     $marca = trim($_POST['marca'] ?? '');
     $categoria = trim($_POST['categoria'] ?? '');
     $descricao = trim($_POST['descricao'] ?? '');
     $preco = trim($_POST['preco'] ?? '');
     $stock = trim($_POST['stock'] ?? '');
+
+    if (!validar_token_csrf($tokenCsrf)) {
+        http_response_code(400);
+        $erros[] = 'Pedido inválido. Atualiza a página e tenta novamente.';
+    } else {
 
     // Validar nome
     if (mb_strlen($nome) < 2 || mb_strlen($nome) > 150) {
@@ -76,8 +82,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $imagem = $produto['imagem'];
     $novaImagem = null;
 
-    // Verificar se foi selecionada uma imagem
+    // Guardar nova imagem apenas se não existirem erros de validação
     if (
+        $erros === [] &&
         isset($_FILES['imagem']) &&
         $_FILES['imagem']['error'] !== UPLOAD_ERR_NO_FILE
     ) {
@@ -124,7 +131,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id
         );
 
-        if ($atualizar->execute()) {
+        $atualizado = false;
+        try {
+            $atualizado = $atualizar->execute();
+        } catch (mysqli_sql_exception $erroBD) {
+            error_log('Erro ao atualizar produto: ' . $erroBD->getMessage());
+            $atualizado = false;
+        }
+        $atualizar->close();
+
+        if ($atualizado) {
 
             // Apagar a imagem antiga apenas depois da atualização
             if (
@@ -155,6 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $erros[] = 'Não foi possível atualizar o produto.';
         }
+    }
     }
 
     // Manter os dados escritos no formulário
@@ -302,6 +319,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post" enctype="multipart/form-data">
+
+        <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
         <p>
             <label for="nome">Nome</label>

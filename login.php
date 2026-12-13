@@ -30,6 +30,13 @@ $erro = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    $tokenCsrf = $_POST['csrf_token'] ?? '';
+
+    if (!validar_token_csrf($tokenCsrf)) {
+        http_response_code(400);
+        $erro = 'Pedido inválido. Atualiza a página e tenta novamente.';
+    } else {
+
     $agora = time();
 
     // Verificar se o utilizador ainda está bloqueado
@@ -98,6 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $erro = 'Demasiadas tentativas. Aguarda alguns minutos.';
             }
         }
+    }
     }
 }
 
@@ -219,6 +227,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post">
+
+            <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
             <div class="campo">
                 <label for="username">Utilizador</label>

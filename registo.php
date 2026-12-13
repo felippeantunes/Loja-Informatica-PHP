@@ -5,9 +5,13 @@ session_start();
 require_once __DIR__ . '/funcoes.php';
 require_once __DIR__ . '/email.php';
 
-// Se já estiver autenticado, encaminhar para o painel
+// Se já estiver autenticado, encaminhar conforme o perfil
 if (isset($_SESSION['user'])) {
-    header('Location: painel.php');
+    if (isset($_SESSION['nivel']) && (int) $_SESSION['nivel'] === 1) {
+        header('Location: painel.php');
+    } else {
+        header('Location: catalogo.php');
+    }
     exit;
 }
 
@@ -19,6 +23,13 @@ $username = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $tokenCsrf = $_POST['csrf_token'] ?? '';
+
+    if (!validar_token_csrf($tokenCsrf)) {
+        http_response_code(400);
+        $erro = 'Pedido inválido. Atualiza a página e tenta novamente.';
+    } else {
 
     require_once __DIR__ . '/ligaBD.php';
 
@@ -134,6 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $inserir->close();
         }
+    }
     }
 }
 
@@ -268,6 +280,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post">
+
+            <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
             <div class="campo">
                 <label for="nome">Nome completo</label>

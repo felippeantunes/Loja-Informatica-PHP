@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -306,6 +305,11 @@ $utilizadorAutenticado = isset($_SESSION['user']);
 
                                     <input
                                         type="hidden"
+                                        name="csrf_token"
+                                        value="<?= e(gerar_token_csrf()) ?>">
+
+                                    <input
+                                        type="hidden"
                                         name="acao"
                                         value="atualizar">
 
@@ -344,6 +348,11 @@ $utilizadorAutenticado = isset($_SESSION['user']);
                                 <form
                                     action="carrinho_acao.php"
                                     method="post">
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= e(gerar_token_csrf()) ?>">
 
                                     <input
                                         type="hidden"
@@ -418,6 +427,11 @@ $utilizadorAutenticado = isset($_SESSION['user']);
                 <form
                     action="carrinho_acao.php"
                     method="post">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= e(gerar_token_csrf()) ?>">
 
                     <input
                         type="hidden"

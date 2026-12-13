@@ -1,4 +1,3 @@
-
 <?php
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -17,8 +16,24 @@ function enviarEmail($destinatario, $nome, $assunto, $mensagemHtml)
         $mail->Host = 'sandbox.smtp.mailtrap.io';
         $mail->SMTPAuth = true;
 
-        // Preencher com os dados do Mailtrap
-        $configuracaoSMTP = require 'C:/xampp/privado/mailtrap.php';
+        // Carregar configuração SMTP do Mailtrap de forma segura
+        $caminhoConfigSMTP = 'C:/xampp/privado/mailtrap.php';
+
+        if (!is_file($caminhoConfigSMTP)) {
+            error_log('Configuração SMTP em falta: ' . $caminhoConfigSMTP);
+            return false;
+        }
+
+        $configuracaoSMTP = require $caminhoConfigSMTP;
+
+        if (
+            !is_array($configuracaoSMTP) ||
+            empty($configuracaoSMTP['username']) ||
+            empty($configuracaoSMTP['password'])
+        ) {
+            error_log('Configuração SMTP inválida em: ' . $caminhoConfigSMTP);
+            return false;
+        }
 
         $mail->Username = $configuracaoSMTP['username'];
         $mail->Password = $configuracaoSMTP['password'];

@@ -8,6 +8,12 @@ require_once __DIR__ . '/upload.php';
 $erros = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $tokenCsrf = $_POST['csrf_token'] ?? '';
+
+    if (!validar_token_csrf($tokenCsrf)) {
+        http_response_code(400);
+        $erros[] = 'Pedido inválido. Atualiza a página e tenta novamente.';
+    } else {
     $nome = trim((string) filter_input(INPUT_POST, 'nome'));
     $marca = trim((string) filter_input(INPUT_POST, 'marca'));
     $categoria = trim((string) filter_input(INPUT_POST, 'categoria'));
@@ -73,12 +79,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stock
         );
 
-        $consulta->execute();
+        $inserido = false;
+        try {
+            $inserido = $consulta->execute();
+        } catch (mysqli_sql_exception $erroBD) {
+            error_log('Erro ao inserir produto: ' . $erroBD->getMessage());
+            $inserido = false;
+        }
+        $consulta->close();
 
-        $_SESSION['mensagem'] = 'Produto guardado com sucesso!';
+        if ($inserido) {
+            $_SESSION['mensagem'] = 'Produto guardado com sucesso!';
 
-        header('Location: painel.php', true, 303);
-        exit;
+            header('Location: painel.php', true, 303);
+            exit;
+        }
+
+        if ($imagem !== null) {
+            $caminhoImagem = __DIR__ . '/uploads/' . basename($imagem);
+            if (is_file($caminhoImagem)) {
+                unlink($caminhoImagem);
+            }
+        }
+
+        $erros[] = 'Não foi possível guardar o produto.';
+    }
     }
 }
 
@@ -227,6 +252,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="post" enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
             <div class="campo">
                 <label for="nome">Nome</label>
