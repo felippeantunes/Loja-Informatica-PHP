@@ -157,124 +157,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Criar conta</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: #1e293b;
-        }
-
-        .registo-container {
-            width: 100%;
-            max-width: 450px;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 25px;
-        }
-
-        .campo {
-            margin-bottom: 17px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .mensagem {
-            padding: 10px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        .erro {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .sucesso {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .rodape {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        a {
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+    <title>Criar conta - Loja de Informática</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 
-<body>
+<body class="auth-page">
 
-    <div class="registo-container">
+    <div class="auth-card" style="max-width:460px;">
 
         <h1>Criar conta</h1>
+        <p class="auth-card-sub">Regista-te gratuitamente na Loja de Informática</p>
 
         <?php if ($erro !== ''): ?>
-            <p class="mensagem erro">
+            <p class="alerta alerta-erro" style="text-align:center;">
                 <?= e($erro) ?>
             </p>
         <?php endif; ?>
 
         <?php if ($sucesso !== ''): ?>
-            <p class="mensagem sucesso">
+            <p class="alerta alerta-sucesso" style="text-align:center;">
                 <?= e($sucesso) ?>
             </p>
         <?php endif; ?>
@@ -285,67 +186,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="campo">
                 <label for="nome">Nome completo</label>
-                <input
-                    type="text"
-                    id="nome"
-                    name="nome"
-                    maxlength="100"
-                    value="<?= e($nome) ?>"
-                    required>
+                <input type="text" id="nome" name="nome" maxlength="100" value="<?= e($nome) ?>" required>
             </div>
 
             <div class="campo">
                 <label for="username">Nome de utilizador</label>
-                <input
-                    type="text"
-                    id="username"
-                    name="username"
-                    minlength="3"
-                    maxlength="20"
-                    value="<?= e($username) ?>"
-                    required>
+                <input type="text" id="username" name="username" minlength="3" maxlength="20" value="<?= e($username) ?>" required>
             </div>
 
             <div class="campo">
                 <label for="email">Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    maxlength="100"
-                    value="<?= e($email) ?>"
-                    required>
+                <input type="email" id="email" name="email" maxlength="100" value="<?= e($email) ?>" required>
             </div>
 
             <div class="campo">
                 <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    minlength="8"
-                    required>
+                <input type="password" id="password" name="password" minlength="8" required>
             </div>
 
             <div class="campo">
                 <label for="confirmar_password">Confirmar password</label>
-                <input
-                    type="password"
-                    id="confirmar_password"
-                    name="confirmar_password"
-                    minlength="8"
-                    required>
+                <input type="password" id="confirmar_password" name="confirmar_password" minlength="8" required>
             </div>
 
-            <button type="submit">
+            <button type="submit" class="btn btn-primary" style="width:100%;">
                 Criar conta
             </button>
 
         </form>
 
-        <div class="rodape">
-            <a href="login.php">Já tenho conta. Iniciar sessão</a>
-        </div>
+        <p style="text-align:center; margin:20px 0 10px; font-size:14px;">
+            <a href="login.php"><strong>Já tenho conta. Iniciar sessão</strong></a>
+        </p>
+
+        <p style="text-align:center; margin:0; font-size:13.5px;">
+            <a href="catalogo.php">← Voltar ao catálogo</a>
+        </p>
 
     </div>
 

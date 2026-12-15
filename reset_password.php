@@ -96,108 +96,30 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nova password</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: #1e293b;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 400px;
-            background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 20px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .mensagem,
-        .erro {
-            padding: 10px;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        .mensagem {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .erro {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        a {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+    <title>Nova password - Loja de Informática</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 
-<body>
+<body class="auth-page">
 
-    <div class="container">
+    <div class="auth-card">
 
         <h1>Nova password</h1>
+        <p class="auth-card-sub">Define uma nova palavra-passe para a tua conta</p>
 
         <?php if ($erro !== ''): ?>
 
-            <p class="erro"><?= e($erro) ?></p>
+            <p class="alerta alerta-erro" style="text-align:center;"><?= e($erro) ?></p>
+            <p style="text-align:center; margin:16px 0 0; font-size:14px;">
+                <a href="login.php">← Voltar ao início de sessão</a>
+            </p>
 
         <?php elseif ($mensagem !== ''): ?>
 
-            <p class="mensagem"><?= e($mensagem) ?></p>
-
-            <a href="login.php">Iniciar sessão</a>
+            <p class="alerta alerta-sucesso" style="text-align:center;"><?= e($mensagem) ?></p>
+            <p style="text-align:center; margin:16px 0 0;">
+                <a href="login.php" class="btn btn-primary" style="width:100%;">Iniciar sessão</a>
+            </p>
 
         <?php else: ?>
 
@@ -206,23 +128,17 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
                 <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
                 <input type="hidden" name="token" value="<?= e($token) ?>">
 
-                <label for="password">Nova password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    minlength="8"
-                    required>
+                <div class="campo">
+                    <label for="password">Nova password</label>
+                    <input type="password" id="password" name="password" minlength="8" required>
+                </div>
 
-                <label for="confirmar">Confirmar password</label>
-                <input
-                    type="password"
-                    id="confirmar"
-                    name="confirmar"
-                    minlength="8"
-                    required>
+                <div class="campo">
+                    <label for="confirmar">Confirmar password</label>
+                    <input type="password" id="confirmar" name="confirmar" minlength="8" required>
+                </div>
 
-                <button type="submit">Alterar password</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Alterar password</button>
 
             </form>
 

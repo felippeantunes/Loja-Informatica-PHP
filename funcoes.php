@@ -48,3 +48,19 @@ function obter_url_base()
 
     return rtrim($url, '/');
 }
+
+function imagem_produto_url($imagem)
+{
+    if (!is_string($imagem) || trim($imagem) === '') {
+        return null;
+    }
+
+    $nomeFicheiro = basename($imagem);
+    $caminhoCompleto = __DIR__ . '/uploads/' . $nomeFicheiro;
+
+    if (!is_file($caminhoCompleto)) {
+        return null;
+    }
+
+    return 'uploads/' . $nomeFicheiro;
+}

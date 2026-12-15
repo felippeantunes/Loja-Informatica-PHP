@@ -117,111 +117,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Iniciar sessão</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f1f5f9;
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #1e293b;
-        }
-
-        .login-container {
-            width: 100%;
-            max-width: 400px;
-            background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 25px;
-        }
-
-        .campo {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #1d4ed8;
-        }
-
-        .mensagem {
-            padding: 10px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            background-color: #dcfce7;
-            color: #166534;
-            text-align: center;
-        }
-
-        .erro {
-            background-color: #fee2e2;
-            color: #991b1b;
-        }
-    </style>
+    <title>Iniciar sessão - Loja de Informática</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 
-<body>
+<body class="auth-page">
 
-    <div class="login-container">
+    <div class="auth-card">
 
         <h1>Iniciar sessão</h1>
+        <p class="auth-card-sub">Acede à tua conta da Loja de Informática</p>
 
         <?php if (isset($_GET['saiu']) && $_SERVER['REQUEST_METHOD'] !== 'POST'): ?>
-            <p class="mensagem">Sessão terminada com sucesso.</p>
+            <p class="alerta alerta-sucesso" style="text-align:center;">Sessão terminada com sucesso.</p>
         <?php endif; ?>
 
         <?php if (isset($_GET['expirou'])): ?>
-            <p class="mensagem erro">A sessão expirou por inatividade.</p>
+            <p class="alerta alerta-erro" style="text-align:center;">A sessão expirou por inatividade.</p>
         <?php endif; ?>
 
         <?php if ($erro !== ''): ?>
-            <p class="mensagem erro">
+            <p class="alerta alerta-erro" style="text-align:center;">
                 <?= e($erro) ?>
             </p>
         <?php endif; ?>
@@ -240,17 +156,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="password" id="password" name="password" required>
             </div>
 
-            <button type="submit" name="enviar">Entrar</button>
+            <button type="submit" name="enviar" class="btn btn-primary" style="width:100%;">Entrar</button>
 
         </form>
 
-        <p style="text-align:center; margin-top:20px;">
+        <p style="text-align:center; margin:20px 0 8px; font-size:14px;">
             <a href="recuperar.php">Esqueci-me da password</a>
         </p>
 
-        <p style="text-align:center;">
+        <p style="text-align:center; margin:0 0 14px; font-size:14px; color:#64748b;">
             Ainda não tens conta?
-            <a href="registo.php">Criar conta</a>
+            <a href="registo.php"><strong>Criar conta</strong></a>
+        </p>
+
+        <p style="text-align:center; margin:0; font-size:13.5px;">
+            <a href="catalogo.php">← Voltar ao catálogo</a>
         </p>
 
     </div>

@@ -18,51 +18,164 @@
     let aEnviar = false;
 
     const MENSAGEM_BOAS_VINDAS =
-        'Olá! Sou o assistente virtual da Loja de Informática. Posso ajudar-te a procurar produtos, verificar preços, marcas, categorias e stock disponível. O que procuras hoje?';
+        'Olá! Sou o assistente virtual da Loja de Informática.\nPosso ajudar-te a procurar produtos, comparar opções e verificar preços, marcas, categorias e stock disponível. O que procuras hoje?';
 
     function scrollFim() {
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
+    function criarMiniAvatar() {
+        const avatar = document.createElement('div');
+        avatar.className = 'chatbot-mini-avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.innerHTML =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"></path>' +
+            '</svg>';
+        return avatar;
+    }
+
+    function renderizarTextoFormatado(container, texto) {
+        const linhas = String(texto || '').split(/\r?\n/);
+        let listaAtual = null;
+
+        linhas.forEach((linhaRaw) => {
+            const linha = linhaRaw.trim();
+            if (linha === '') {
+                listaAtual = null;
+                return;
+            }
+
+            // Notas informativas entre parênteses (ex.: modo reserva BD)
+            if (linha.startsWith('(Nota:') && linha.endsWith(')')) {
+                listaAtual = null;
+                const nota = document.createElement('div');
+                nota.className = 'chatbot-msg-note';
+                nota.textContent = linha.slice(1, -1);
+                container.appendChild(nota);
+                return;
+            }
+
+            // Itens de lista (• ou -)
+            if (/^[•\-*]\s+/.test(linha)) {
+                if (!listaAtual) {
+                    listaAtual = document.createElement('ul');
+                    listaAtual.className = 'chatbot-msg-list';
+                    container.appendChild(listaAtual);
+                }
+                const li = document.createElement('li');
+                li.textContent = linha.replace(/^[•\-*]\s+/, '');
+                listaAtual.appendChild(li);
+                return;
+            }
+
+            listaAtual = null;
+            const p = document.createElement('p');
+            p.className = 'chatbot-msg-p';
+            p.textContent = linha;
+            container.appendChild(p);
+        });
+    }
+
     function adicionarMensagem(role, texto, produtos = [], erro = false) {
-        const div = document.createElement('div');
-        div.className = 'chatbot-msg ' + (erro ? 'chatbot-msg-error' : (role === 'user' ? 'chatbot-msg-user' : 'chatbot-msg-bot'));
+        const isUser = role === 'user';
 
-        const p = document.createElement('div');
-        p.textContent = texto;
-        div.appendChild(p);
+        const row = document.createElement('div');
+        row.className = 'chatbot-row ' + (isUser ? 'chatbot-row-user' : 'chatbot-row-bot');
 
-        if (Array.isArray(produtos) && produtos.length > 0) {
+        if (!isUser) {
+            row.appendChild(criarMiniAvatar());
+        }
+
+        const col = document.createElement('div');
+        col.className = 'chatbot-bubble-col';
+
+        const sender = document.createElement('span');
+        sender.className = 'chatbot-sender';
+        sender.textContent = isUser ? 'Tu' : 'Assistente IA';
+        col.appendChild(sender);
+
+        const bubble = document.createElement('div');
+        bubble.className = 'chatbot-msg ' + (erro ? 'chatbot-msg-error' : (isUser ? 'chatbot-msg-user' : 'chatbot-msg-bot'));
+
+        if (isUser) {
+            const p = document.createElement('p');
+            p.className = 'chatbot-msg-p';
+            p.textContent = texto;
+            bubble.appendChild(p);
+        } else {
+            renderizarTextoFormatado(bubble, texto);
+        }
+
+        if (!isUser && Array.isArray(produtos) && produtos.length > 0) {
             const lista = document.createElement('div');
             lista.className = 'chatbot-products';
 
+            const titulo = document.createElement('span');
+            titulo.className = 'chatbot-products-title';
+            titulo.textContent = 'Produtos recomendados';
+            lista.appendChild(titulo);
+
+            let count = 0;
             produtos.forEach((prod) => {
                 const id = Number.parseInt(prod.id, 10);
                 if (!Number.isInteger(id) || id < 1) return;
+                count++;
 
                 const a = document.createElement('a');
                 a.className = 'chatbot-product-link';
                 a.href = 'produto.php?id=' + encodeURIComponent(String(id));
 
+                const info = document.createElement('div');
+                info.className = 'chatbot-product-info';
+
                 const nomeSpan = document.createElement('span');
+                nomeSpan.className = 'chatbot-product-name';
                 nomeSpan.textContent = String(prod.nome || 'Ver produto');
 
-                const metaSpan = document.createElement('span');
-                const semStock = Number(prod.stock) === 0;
-                metaSpan.className = 'chatbot-product-meta' + (semStock ? ' esgotado-meta' : '');
-                metaSpan.textContent = (prod.preco ? String(prod.preco) : '') + (semStock ? ' · Esgotado' : '');
+                const sub = document.createElement('span');
+                sub.className = 'chatbot-product-sub';
 
-                a.appendChild(nomeSpan);
-                a.appendChild(metaSpan);
+                const precoSpan = document.createElement('span');
+                precoSpan.className = 'chatbot-product-price';
+                precoSpan.textContent = prod.preco ? String(prod.preco) : '';
+
+                const stockNum = Number(prod.stock);
+                const stockSpan = document.createElement('span');
+                if (stockNum === 0) {
+                    stockSpan.className = 'chatbot-product-stock esgotado';
+                    stockSpan.textContent = 'Esgotado';
+                } else if (stockNum <= 5) {
+                    stockSpan.className = 'chatbot-product-stock baixo';
+                    stockSpan.textContent = stockNum + ' un.';
+                } else {
+                    stockSpan.className = 'chatbot-product-stock';
+                    stockSpan.textContent = 'Em stock';
+                }
+
+                sub.appendChild(precoSpan);
+                sub.appendChild(stockSpan);
+                info.appendChild(nomeSpan);
+                info.appendChild(sub);
+
+                const arrow = document.createElement('span');
+                arrow.className = 'chatbot-product-arrow';
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.textContent = '→';
+
+                a.appendChild(info);
+                a.appendChild(arrow);
                 lista.appendChild(a);
             });
 
-            if (lista.childNodes.length > 0) {
-                div.appendChild(lista);
+            if (count > 0) {
+                bubble.appendChild(lista);
             }
         }
 
-        messagesEl.appendChild(div);
+        col.appendChild(bubble);
+        row.appendChild(col);
+        messagesEl.appendChild(row);
         scrollFim();
     }
 
@@ -93,7 +206,7 @@
             if (statusEl) {
                 statusEl.textContent = data.ia_ativa
                     ? 'Online · IA ativa (PT)'
-                    : 'Online · Catálogo BD (aguarda chave API)';
+                    : 'Online · Catálogo em tempo real';
             }
             messagesEl.innerHTML = '';
             if (Array.isArray(data.historico) && data.historico.length > 0) {
@@ -111,13 +224,15 @@
     function abrirPainel() {
         panel.hidden = false;
         toggleBtn.setAttribute('aria-expanded', 'true');
+        toggleBtn.setAttribute('aria-label', 'Fechar assistente virtual');
         carregarHistorico();
-        setTimeout(() => inputEl.focus(), 50);
+        setTimeout(() => inputEl.focus(), 60);
     }
 
     function fecharPainel() {
         panel.hidden = true;
         toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.setAttribute('aria-label', 'Abrir assistente virtual');
     }
 
     toggleBtn.addEventListener('click', () => {
@@ -158,6 +273,7 @@
         inputEl.disabled = true;
         sendBtn.disabled = true;
         typingEl.hidden = false;
+        scrollFim();
 
         adicionarMensagem('user', texto);
 
@@ -166,7 +282,7 @@
             if (statusEl) {
                 statusEl.textContent = data.modo === 'ia_api'
                     ? 'Online · IA ativa (PT)'
-                    : 'Online · Catálogo BD (aguarda chave API)';
+                    : 'Online · Catálogo em tempo real';
             }
             adicionarMensagem('assistant', data.resposta, data.produtos || []);
         } catch (err) {

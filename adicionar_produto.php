@@ -113,199 +113,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
-    <title>Adicionar produto</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f1f5f9;
-            margin: 0;
-            padding: 40px;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            margin-top: 0;
-            color: #1e293b;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-
-        .campo {
-            margin-bottom: 20px;
-        }
-
-        .btn-guardar {
-            background: #16a34a;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-cancelar {
-            display: inline-block;
-            margin-left: 10px;
-            color: #475569;
-            text-decoration: none;
-        }
-
-        .erros {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 15px 30px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-
-        button[type="submit"] {
-            background-color: #16a34a;
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        button[type="submit"]:hover {
-            background-color: #15803d;
-            transform: translateY(-2px);
-        }
-
-        .voltar {
-            display: inline-block;
-            margin-top: 12px;
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .voltar:hover {
-            text-decoration: underline;
-        }
-
-        input {
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font-size: 15px;
-            box-sizing: border-box;
-            width: 100%;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-    </style>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adicionar produto - Loja de Informática</title>
     <link rel="stylesheet" href="estilo.css">
 </head>
-
 
 <body>
     <?php include __DIR__ . '/cabecalho.php'; ?>
 
-    <div class="container">
+    <main class="form-card">
+        <div class="card-box">
 
-        <h1>Adicionar produto</h1>
-
-        <?php if ($erros !== []): ?>
-            <ul class="erros">
-                <?php foreach ($erros as $erro): ?>
-                    <li><?= e($erro) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-
-        <form method="post" enctype="multipart/form-data">
-
-            <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
-
-            <div class="campo">
-                <label for="nome">Nome</label>
-                <input type="text" id="nome" name="nome"
-                    minlength="2" maxlength="150" required>
+            <div class="painel-topo" style="margin-bottom: 18px;">
+                <div>
+                    <h1>Adicionar produto</h1>
+                    <p class="painel-sub">Preenche os dados para publicar um novo artigo</p>
+                </div>
+                <a href="painel.php" class="btn btn-secondary btn-sm">← Voltar ao painel</a>
             </div>
 
-            <div class="campo">
-                <label for="marca">Marca</label>
-                <input type="text" id="marca" name="marca"
-                    minlength="2" maxlength="50" required>
-            </div>
+            <?php if ($erros !== []): ?>
+                <ul class="alerta-lista">
+                    <?php foreach ($erros as $erro): ?>
+                        <li><?= e($erro) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
 
-            <div class="campo">
-                <label for="categoria">Categoria (opcional)</label>
-                <input type="text" id="categoria" name="categoria"
-                    maxlength="50">
-            </div>
-            <div class="campo">
-                <label for="descricao">Descrição (opcional)</label>
-                <textarea id="descricao" name="descricao"
-                    maxlength="1000" rows="4"
-                    style="width: 100%; padding: 12px; box-sizing: border-box;"></textarea>
-            </div>
+            <form method="post" enctype="multipart/form-data">
 
-            <div class="campo">
-                <label for="imagem">Imagem do produto (opcional)</label>
-                <input type="file" id="imagem" name="imagem"
-                    accept="image/jpeg,image/png,image/webp">
-            </div>
+                <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
-            <div class="campo">
-                <label for="preco">Preço (€)</label>
-                <input type="number" id="preco" name="preco"
-                    min="0.01" step="0.01" required>
-            </div>
+                <div class="campo">
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" name="nome" minlength="2" maxlength="150" required>
+                </div>
 
-            <div class="campo">
-                <label for="stock">Stock</label>
-                <input type="number" id="stock" name="stock"
-                    min="0" step="1" required>
-            </div>
+                <div class="campo">
+                    <label for="marca">Marca</label>
+                    <input type="text" id="marca" name="marca" minlength="2" maxlength="50" required>
+                </div>
 
-            <button type="submit">Adicionar produto</button>
+                <div class="campo">
+                    <label for="categoria">Categoria (opcional)</label>
+                    <input type="text" id="categoria" name="categoria" maxlength="50">
+                </div>
 
-        </form>
+                <div class="campo">
+                    <label for="descricao">Descrição (opcional)</label>
+                    <textarea id="descricao" name="descricao" maxlength="1000" rows="4"></textarea>
+                </div>
 
-        <p>
-            <a href="painel.php" class="voltar">Voltar ao painel</a>
-        </p>
+                <div class="campo">
+                    <label for="imagem">Imagem do produto (opcional)</label>
+                    <input type="file" id="imagem" name="imagem" accept="image/jpeg,image/png,image/webp">
+                </div>
 
-    </div>
+                <div class="campo">
+                    <label for="preco">Preço (€)</label>
+                    <input type="number" id="preco" name="preco" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label for="stock">Stock</label>
+                    <input type="number" id="stock" name="stock" min="0" step="1" required>
+                </div>
+
+                <button type="submit" class="btn btn-success">Adicionar produto</button>
+
+            </form>
+
+        </div>
+    </main>
 
     <?php include __DIR__ . '/rodape.php'; ?>
 </body>

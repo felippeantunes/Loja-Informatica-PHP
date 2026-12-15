@@ -191,203 +191,103 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar produto</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f1f5f9;
-            margin: 0 auto;
-            padding: 40px 20px;
-            color: #1e293b;
-            max-width: 700px;
-        }
-
-        h1 {
-            margin-bottom: 25px;
-        }
-
-        form {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        p {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        input,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            font-size: 15px;
-            font-family: Arial, sans-serif;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        input:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-
-        button {
-            background: #16a34a;
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 7px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #15803d;
-        }
-
-        a {
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        ul {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 15px 35px;
-            border-radius: 7px;
-        }
-
-        .imagem-atual {
-            max-width: 150px;
-            max-height: 150px;
-            display: block;
-            margin-bottom: 12px;
-            border-radius: 8px;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 20px 15px;
-            }
-
-            form {
-                padding: 20px;
-            }
-
-            button {
-                width: 100%;
-            }
-        }
-    </style>
+    <title>Editar produto - Loja de Informática</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 
 <body>
+    <?php include __DIR__ . '/cabecalho.php'; ?>
 
-    <h1>Editar produto</h1>
+    <main class="form-card">
+        <div class="card-box">
 
-    <?php if ($erros !== []): ?>
-        <ul>
-            <?php foreach ($erros as $erro): ?>
-                <li><?= e($erro) ?></li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
+            <div class="painel-topo" style="margin-bottom: 18px;">
+                <div>
+                    <h1>Editar produto</h1>
+                    <p class="painel-sub">Atualiza os dados ou a imagem deste produto</p>
+                </div>
+                <a href="painel.php" class="btn btn-secondary btn-sm">← Voltar ao painel</a>
+            </div>
 
-    <form method="post" enctype="multipart/form-data">
-
-        <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
-
-        <p>
-            <label for="nome">Nome</label>
-            <input type="text" id="nome" name="nome"
-                value="<?= e($produto['nome']) ?>"
-                minlength="2" maxlength="150" required>
-        </p>
-
-        <p>
-            <label for="marca">Marca</label>
-            <input type="text" id="marca" name="marca"
-                value="<?= e($produto['marca']) ?>"
-                minlength="2" maxlength="50" required>
-        </p>
-
-        <p>
-            <label for="categoria">Categoria</label>
-            <input type="text" id="categoria" name="categoria"
-                value="<?= e($produto['categoria'] ?? '') ?>"
-                maxlength="50">
-        </p>
-
-        <p>
-            <label for="descricao">Descrição</label>
-            <textarea id="descricao" name="descricao"
-                maxlength="1000"><?= e($produto['descricao'] ?? '') ?></textarea>
-        </p>
-
-        <p>
-            <label for="preco">Preço (€)</label>
-            <input type="number" id="preco" name="preco"
-                value="<?= e((string) $produto['preco']) ?>"
-                min="0.01" step="0.01" required>
-        </p>
-
-        <p>
-            <label for="stock">Stock</label>
-            <input type="number" id="stock" name="stock"
-                value="<?= e((string) $produto['stock']) ?>"
-                min="0" step="1" required>
-        </p>
-
-        <p>
-            <label>Imagem atual</label>
-
-            <?php if (!empty($produto['imagem'])): ?>
-                <img
-                    src="uploads/<?= e(basename($produto['imagem'])) ?>"
-                    alt="Imagem atual do produto"
-                    class="imagem-atual">
-            <?php else: ?>
-                <span>Este produto ainda não tem imagem.</span>
+            <?php if ($erros !== []): ?>
+                <ul class="alerta-lista">
+                    <?php foreach ($erros as $erro): ?>
+                        <li><?= e($erro) ?></li>
+                    <?php endforeach; ?>
+                </ul>
             <?php endif; ?>
-        </p>
 
-        <p>
-            <label for="imagem">Escolher nova imagem (opcional)</label>
-            <input type="file" id="imagem" name="imagem"
-                accept="image/jpeg,image/png,image/webp">
-        </p>
+            <form method="post" enctype="multipart/form-data">
 
-        <button type="submit">Guardar alterações</button>
+                <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
-    </form>
+                <div class="campo">
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" name="nome"
+                        value="<?= e($produto['nome']) ?>"
+                        minlength="2" maxlength="150" required>
+                </div>
 
-    <p><a href="painel.php">Voltar ao painel</a></p>
+                <div class="campo">
+                    <label for="marca">Marca</label>
+                    <input type="text" id="marca" name="marca"
+                        value="<?= e($produto['marca']) ?>"
+                        minlength="2" maxlength="50" required>
+                </div>
 
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <input type="text" id="categoria" name="categoria"
+                        value="<?= e($produto['categoria'] ?? '') ?>"
+                        maxlength="50">
+                </div>
+
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricao"
+                        maxlength="1000"><?= e($produto['descricao'] ?? '') ?></textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="preco">Preço (€)</label>
+                    <input type="number" id="preco" name="preco"
+                        value="<?= e((string) $produto['preco']) ?>"
+                        min="0.01" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label for="stock">Stock</label>
+                    <input type="number" id="stock" name="stock"
+                        value="<?= e((string) $produto['stock']) ?>"
+                        min="0" step="1" required>
+                </div>
+
+                <div class="campo">
+                    <label>Imagem atual</label>
+                    <?php $urlImagem = imagem_produto_url($produto['imagem'] ?? null); ?>
+                    <?php if ($urlImagem !== null): ?>
+                        <img
+                            src="<?= e($urlImagem) ?>"
+                            alt="Imagem atual do produto"
+                            style="max-width:150px; max-height:150px; display:block; border-radius:10px; border:1px solid #e2e8f0; padding:6px; background:#f8fafc;">
+                    <?php else: ?>
+                        <span class="badge badge-neutro">Este produto ainda não tem imagem disponível.</span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="campo">
+                    <label for="imagem">Escolher nova imagem (opcional)</label>
+                    <input type="file" id="imagem" name="imagem" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <button type="submit" class="btn btn-success">Guardar alterações</button>
+
+            </form>
+
+        </div>
+    </main>
+
+    <?php include __DIR__ . '/rodape.php'; ?>
 </body>
 
 </html>

@@ -94,117 +94,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Recuperar password</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: #1e293b;
-        }
-
-        .recuperar-container {
-            width: 100%;
-            max-width: 400px;
-            background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            text-align: center;
-            margin-top: 0;
-        }
-
-        p {
-            line-height: 1.5;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .mensagem {
-            padding: 10px;
-            background: #dcfce7;
-            color: #166534;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        .erro {
-            padding: 10px;
-            background: #fee2e2;
-            color: #991b1b;
-            border-radius: 6px;
-            text-align: center;
-        }
-
-        a {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+    <title>Recuperar password - Loja de Informática</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 
-<body>
+<body class="auth-page">
 
-    <div class="recuperar-container">
+    <div class="auth-card">
 
         <h1>Recuperar password</h1>
-
-        <p>
-            Introduz o teu endereço de email para solicitar a recuperação
-            da password.
+        <p class="auth-card-sub">
+            Introduz o teu endereço de email para solicitar a recuperação da password.
         </p>
 
         <?php if ($erro !== ''): ?>
-            <p class="erro">
+            <p class="alerta alerta-erro" style="text-align:center;">
                 <?= e($erro) ?>
             </p>
         <?php endif; ?>
 
         <?php if ($mensagem !== ''): ?>
-            <p class="mensagem">
+            <p class="alerta alerta-sucesso" style="text-align:center;">
                 <?= e($mensagem) ?>
             </p>
         <?php endif; ?>
@@ -213,22 +123,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <input type="hidden" name="csrf_token" value="<?= e(gerar_token_csrf()) ?>">
 
-            <label for="email">Endereço de email</label>
+            <div class="campo">
+                <label for="email">Endereço de email</label>
+                <input type="email" id="email" name="email" maxlength="100" required>
+            </div>
 
-            <input
-                type="email"
-                id="email"
-                name="email"
-                maxlength="100"
-                required>
-
-            <button type="submit">
+            <button type="submit" class="btn btn-primary" style="width:100%;">
                 Recuperar password
             </button>
 
         </form>
 
-        <a href="login.php">Voltar ao início de sessão</a>
+        <p style="text-align:center; margin:20px 0 0; font-size:14px;">
+            <a href="login.php">← Voltar ao início de sessão</a>
+        </p>
 
     </div>
 
