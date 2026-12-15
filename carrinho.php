@@ -471,6 +471,8 @@ $utilizadorAutenticado = isset($_SESSION['user']);
 
     </div>
 
+    <?php include __DIR__ . '/chatbot_widget.php'; ?>
+
 </body>
 
 </html>

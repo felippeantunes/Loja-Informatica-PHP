@@ -291,6 +291,8 @@ if (!$produto) {
 
     </main>
 
+    <?php include __DIR__ . '/chatbot_widget.php'; ?>
+
 </body>
 
 </html>

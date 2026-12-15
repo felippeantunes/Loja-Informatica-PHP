@@ -436,6 +436,8 @@ $resultado = $consulta->get_result();
         Loja de Informática
     </footer>
 
+    <?php include __DIR__ . '/chatbot_widget.php'; ?>
+
 </body>
 
 </html>
