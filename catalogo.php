@@ -43,7 +43,7 @@ if ($totalPaginas > 0 && $pagina > $totalPaginas) {
 
 // Procurar os produtos da página atual
 $consulta = $ligacao->prepare(
-    'SELECT id, nome, marca, preco, stock, imagem
+    'SELECT id, nome, marca, categoria, preco, stock, imagem
      FROM produto
      ORDER BY nome ASC
      LIMIT ? OFFSET ?'
@@ -62,7 +62,7 @@ $resultado = $consulta->get_result();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo - Loja de Informática</title>
-    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="<?= e(asset_url('estilo.css')) ?>">
 </head>
 
 <body>
@@ -104,18 +104,16 @@ $resultado = $consulta->get_result();
                         <?php if ($urlImagem !== null): ?>
                             <img src="<?= e($urlImagem) ?>" alt="<?= e($produto['nome']) ?>">
                         <?php else: ?>
-                            <div class="placeholder-produto" aria-hidden="true">
-                                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                                    <path d="M8 21h8"></path>
-                                    <path d="M12 17v4"></path>
-                                </svg>
-                                <span>Sem imagem</span>
-                            </div>
+                            <?= placeholder_categoria_svg($produto['categoria'] ?? null, 40) ?>
                         <?php endif; ?>
                     </div>
 
-                    <p class="produto-card-marca"><?= e($produto['marca']) ?></p>
+                    <div class="produto-card-topo-meta">
+                        <p class="produto-card-marca" style="margin:0;"><?= e($produto['marca']) ?></p>
+                        <?php if (!empty($produto['categoria'])): ?>
+                            <span class="produto-card-cat"><?= e($produto['categoria']) ?></span>
+                        <?php endif; ?>
+                    </div>
 
                     <h3><?= e($produto['nome']) ?></h3>
 

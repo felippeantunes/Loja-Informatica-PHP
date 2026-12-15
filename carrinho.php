@@ -28,7 +28,7 @@ foreach ($carrinho as $id => $quantidade) {
     }
 
     $consulta = $ligacao->prepare(
-        'SELECT id, nome, preco, stock, imagem
+        'SELECT id, nome, categoria, preco, stock, imagem
          FROM produto
          WHERE id = ?'
     );
@@ -100,7 +100,7 @@ $utilizadorAutenticado = isset($_SESSION['user']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>O meu carrinho - Loja de Informática</title>
-    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="<?= e(asset_url('estilo.css')) ?>">
 </head>
 
 <body>
@@ -150,11 +150,7 @@ $utilizadorAutenticado = isset($_SESSION['user']);
                                             <?php if ($urlImagem !== null): ?>
                                                 <img src="<?= e($urlImagem) ?>" alt="<?= e($produto['nome']) ?>">
                                             <?php else: ?>
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                                                    <path d="M8 21h8"></path>
-                                                    <path d="M12 17v4"></path>
-                                                </svg>
+                                                <?= placeholder_categoria_svg($produto['categoria'] ?? null, 22) ?>
                                             <?php endif; ?>
                                         </span>
                                     </td>

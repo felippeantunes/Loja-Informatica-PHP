@@ -38,7 +38,7 @@ if (!$produto) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($produto['nome']) ?> - Loja de Informática</title>
-    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="<?= e(asset_url('estilo.css')) ?>">
 </head>
 
 <body>
@@ -60,14 +60,7 @@ if (!$produto) {
                 <?php if ($urlImagem !== null): ?>
                     <img src="<?= e($urlImagem) ?>" alt="<?= e($produto['nome']) ?>">
                 <?php else: ?>
-                    <div class="placeholder-produto" aria-hidden="true">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                            <path d="M8 21h8"></path>
-                            <path d="M12 17v4"></path>
-                        </svg>
-                        <span>Sem imagem disponível</span>
-                    </div>
+                    <?= placeholder_categoria_svg($produto['categoria'] ?? null, 58) ?>
                 <?php endif; ?>
             </div>
 

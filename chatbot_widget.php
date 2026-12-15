@@ -1,5 +1,5 @@
 <?php require_once __DIR__ . '/funcoes.php'; ?>
-<link rel="stylesheet" href="chatbot.css">
+<link rel="stylesheet" href="<?= e(asset_url('chatbot.css')) ?>">
 
 <div id="chatbot-root" data-csrf="<?= e(gerar_token_csrf()) ?>">
     <button
@@ -90,4 +90,4 @@
     </section>
 </div>
 
-<script src="chatbot.js" defer></script>
+<script src="<?= e(asset_url('chatbot.js')) ?>" defer></script>

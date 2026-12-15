@@ -158,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar conta - Loja de Informática</title>
-    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="<?= e(asset_url('estilo.css')) ?>">
 </head>
 
 <body class="auth-page">
