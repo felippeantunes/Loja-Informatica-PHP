@@ -114,7 +114,26 @@ Este ficheiro regista os prompts utilizados, os resultados obtidos, as decisões
 - Atualizado `README.md` com o estado real da entrega, instruções completas de XAMPP/DBeaver/porta `3307`, criação segura de administrador e lista clara do que ainda não está implementado.
 - Acrescentada a reflexão final em `AI-LOG.md`.
 
-**Commit:** pendente de revisão pelo utilizador.
+**Commit:** `9d6c3d3` – `docs: finaliza documentacao e adiciona SQL de instalacao limpa`.
+
+## 8. Chatbox com IA, redesign visual, botão Home e correções – 15/12/2026
+
+**Prompt (resumo):** Criar uma cópia independente em `C:\xampp\htdocs\loja_chatbot` preservando o projeto original (`C:\xampp\htdocs\loja`) e o ZIP da entrega anterior; implementar um Chatbox flutuante com IA (chave protegida no servidor, consulta segura apenas de leitura à tabela `produto`, sem SQL do utilizador, histórico na sessão e resposta em PT-PT); modernizar o design global e o Chatbox; adicionar o botão **Home** com ícone na barra superior; investigar e corrigir problemas detetados nas capturas de ecrã (catálogo sem formatação CSS por cache e fotografia de maçã em `produto.php?id=32`).
+
+**Resultado:**
+- **Chatbox com IA (commit `61c2d49`):** criados `chatbot_api.php` (POST JSON com validação CSRF, limite de 20 pedidos/minuto, consultas SQL fixas parametrizadas na tabela `produto`, histórico em `$_SESSION['chatbot_historico']`, integração PHP `cURL` para OpenAI/Groq/Gemini a partir de `C:/xampp/privado/ia_config.php` ou `config_local.php`, e modo de reserva sobre a BD real sem chave API), `chatbot_widget.php`, `chatbot.css`, `chatbot.js` e `ia_config.example.php`; integrado em `catalogo.php`, `produto.php` e `carrinho.php`.
+- **Redesign visual e botão Home (commit `dd31fdc`):** reescrito `estilo.css` com design system unificado (substituindo estilos inline antigos em catálogo, produto, carrinho, painel, administração e formulários); adicionado o botão **Home** com ícone SVG de casa em `cabecalho.php`; redesenhado o Chatbox (ícones SVG, avatar de assistente, indicador animado, cartões de produtos recomendados e adaptação mobile); adicionada `imagem_produto_url()` em `funcoes.php`.
+- **Correções após validação visual (commit `368b643`):**
+  - **Causa do catálogo sem formatação:** cache do navegador no `estilo.css` antigo (sem query string de versão). Corrigido com `asset_url()` (`?v=filemtime(...)`) em todas as páginas e no widget do chatbox.
+  - **Causa da maçã em `produto.php?id=32`:** na base de dados local original existe o registo de teste `id = 32` (`Maça`, `fruta`) associado a `uploads/40f10d462fb1ebee018d417dea29aa6a.jpg`, e o `id = 9` apontava para um ficheiro inexistente em `loja_chatbot/uploads/`. Sem alterar a BD original nem apagar ficheiros, `imagem_produto_url()` passou a ignorar a imagem de teste da maçã e foi criada `placeholder_categoria_svg()` em `funcoes.php` com ícones vetoriais profissionais por categoria de informática.
+
+**Testes realizados:**
+- `php -l` sem erros em todos os 27 ficheiros PHP de `C:\xampp\htdocs\loja_chatbot`.
+- Testes HTTP em `http://localhost/loja_chatbot/`: `catalogo.php` (páginas 1, 2 e 3), `produto.php` (`id=1`, `9`, `12`, `15`, `32`), `carrinho.php`, `login.php`, `registo.php`, `recuperar.php`, `estilo.css`, `chatbot.css` e `chatbot.js` -> todos `HTTP 200` sem erros PHP; confirmado `estilo.css?v=...`, botão `Home`, widget `#chatbot-root`, ausência da imagem da maçã (`maca=NAO`) e ausência de imagem partida no produto `#9`.
+- Testes de segurança e funcionamento do Chatbox (`chatbot_api.php`): `GET` devolveu `405`; `POST` com CSRF inválido devolveu `403`; perguntas reais (portáteis, monitores, finalização de compras) responderam em PT-PT com dados reais da BD em modo de reserva (`modo=local_bd`) sem inventar encomendas; tentativa SQL (`DROP TABLE produto; ...`) ignorada sem afetar a BD; histórico (`6` mensagens) e limpeza (`0` mensagens) validados.
+- Validação visual concluída pelo utilizador no navegador antes do commit `368b643`.
+
+**Commit:** `368b643` – `fix: corrige estilos do catalogo e imagens dos produtos` (seguido pela atualização final de documentação e criação do ZIP `Loja_Informatica_PHP_Chatbot.zip`).
 
 ---
 

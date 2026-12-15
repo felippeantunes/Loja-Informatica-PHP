@@ -20,7 +20,13 @@ Aplicação web de uma loja de informática desenvolvida em PHP e MySQL/MariaDB,
 - Início e fim de sessão, com bloqueio temporário após 5 tentativas falhadas e término de sessão (`logout.php`) via `POST` com proteção CSRF.
 - Recuperação e redefinição da palavra-passe por email (link válido durante 1 hora, construído a partir de uma URL base configurada e validada).
 - Proteção CSRF em todos os formulários e operações `POST` da aplicação.
-- Catálogo público com paginação e página de detalhe do produto.
+- Catálogo público com paginação, cartões responsivos, placeholders vetoriais por categoria e página de detalhe do produto.
+- Chatbox flutuante com Inteligência Artificial (canto inferior direito em `catalogo.php`, `produto.php` e `carrinho.php`):
+  - Interface moderna e responsiva (computador e telemóvel), indicador animado de resposta, histórico de conversa na sessão e cartões de produtos recomendados com ligação direta.
+  - Consulta segura apenas de leitura na tabela `produto` (preços, marcas, categorias e stock), sem permitir execução de SQL do utilizador e sem inventar produtos ou funcionalidades inexistentes.
+  - Proteção CSRF, validação de entrada e limite de pedidos por minuto; chave da API mantida exclusivamente no servidor.
+  - Modo de reserva automático sobre a base de dados real quando a chave API não está configurada.
+- Botão **Home** com ícone de casa na barra de navegação superior (`cabecalho.php`), consistente em todas as páginas principais.
 - Carrinho de compras com validação de stock e cálculo do IVA (23%).
 - Painel de gestão (administrador) com pesquisa, filtro por categoria, ordenação e indicação de stock baixo (≤ 5) e esgotado.
 - Adicionar, editar e eliminar produtos, com upload seguro de imagem e prevenção de imagens órfãs em caso de erro.
@@ -48,9 +54,14 @@ loja/
 ├── catalogo.php               Catálogo público (ponto de entrada)
 ├── produto.php                Detalhe do produto
 ├── carrinho.php               Carrinho de compras
+├── chatbot_widget.php         Interface do chatbox flutuante
+├── chatbot_api.php            Endpoint seguro do chatbot (BD + API de IA)
+├── chatbot.css / chatbot.js   Estilos e lógica do chatbox no navegador
+├── ia_config.example.php      Modelo de configuração da API de IA (sem credenciais)
 ├── painel.php                 Painel de gestão de produtos (administrador)
 ├── admin.php                  Área de administração e estatísticas
 ├── ligaBD.php                 Ligação à base de dados
+├── estilo.css                 Folha de estilos unificada da loja
 ├── composer.json              Dependências do projeto
 └── ...
 ```
@@ -84,6 +95,25 @@ loja/
    - O script cria automaticamente a base de dados `loja_informatica`, as tabelas `produto` e `utilizador` (com índices e restrições `CHECK`/`UNIQUE`) e 10 produtos fictícios iniciais para demonstração.
 7. Iniciar a aplicação no browser abrindo:
    - `http://localhost/loja/catalogo.php`
+
+### Configuração do Chatbox com IA (OpenAI / alternativa)
+
+O Chatbox utiliza uma API de Inteligência Artificial (OpenAI por omissão, com suporte também para Groq ou Google Gemini) através de PHP `cURL` no servidor. A chave da API **nunca** é exposta no JavaScript nem no navegador e **não** é incluída no repositório nem no ZIP.
+
+Para ativar a API OpenAI:
+
+1. Criar o ficheiro fora do projeto em `C:/xampp/privado/ia_config.php` (ou na raiz do projeto em `config_local.php`, já ignorado pelo `.gitignore`), usando [ia_config.example.php](ia_config.example.php) como modelo:
+   ```php
+   <?php
+   return [
+       'provider' => 'openai',
+       'api_key'  => 'COLOCA_AQUI_A_TUA_CHAVE_OPENAI',
+       'model'    => 'gpt-4o-mini',
+   ];
+   ```
+2. Recarregar a página no browser — o estado no cabeçalho do chatbox passa automaticamente a **`Online · IA ativa (PT)`**.
+
+**Modo de reserva (sem chave API):** se o ficheiro de configuração não existir, se a chave estiver vazia ou se a API externa estiver temporariamente indisponível, o Chatbox continua operacional em **modo de reserva**, respondendo em português de Portugal a partir de consultas preparadas diretas à tabela `produto` da base de dados (mostrando produtos, marcas, categorias, preços e stock reais, com links diretos para os artigos).
 
 ### Configuração do email (opcional)
 
